@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title><%= title %></title><link rel="stylesheet" href="<%= asset('/css/admin.css') %>"><link rel="icon" href="/img/favicon.png"></head>
+<body class="auth">
+<form class="card" method="post" action="/admin/setup">
+  <div class="brand"><img src="/img/logo.webp" alt="">Little Leaf Bloom</div>
+  <h1 style="font-size:22px;margin-bottom:6px">Create the admin account</h1>
+  <p class="muted" style="margin:0 0 16px">This page only works once, before any admin exists.</p>
+  <% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="field"><label for="sc">Setup code</label><input class="input" id="sc" name="setupCode" autocomplete="off" required style="text-transform:uppercase"><div class="hint muted" style="font-size:13px;margin-top:4px">Shown in the window running the site (start.bat) and saved in <code>data/setup-code.txt</code>.</div></div>
+  <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" autocomplete="username" required></div>
+  <div class="field"><label for="p">Password (10+ characters)</label><input class="input" id="p" name="password" type="password" autocomplete="new-password" required></div>
+  <div class="field"><label for="p2">Repeat password</label><input class="input" id="p2" name="password2" type="password" autocomplete="new-password" required></div>
+  <button class="btn primary" style="width:100%;justify-content:center" type="submit">Create admin</button>
+</form>
+</body></html>

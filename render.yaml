@@ -1,0 +1,59 @@
+# Render Blueprint: one web service with a persistent disk.
+# Render dashboard > New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: littleleafbloom
+    runtime: node
+    plan: 0.5c-512mb          # $7/month. The free plan cannot have a disk.
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    disk:
+      name: shop-data
+      mountPath: /var/data
+      sizeGB: 10              # Can be increased later, never decreased.
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Database, uploaded books and local backups live on the disk.
+      - key: STORAGE_DIR
+        value: /var/data
+      - key: COOKIE_SECURE
+        value: "true"
+      # Render sits behind proxies. Check Admin > Settings > Connection check after the
+      # first deploy: "Your address as seen by the site" must be your real IP address.
+      - key: TRUST_PROXY
+        value: "3"
+      - key: CURRENCY
+        value: usd
+      - key: SESSION_SECRET
+        generateValue: true
+      # https://littleleafbloom.onrender.com at first, then your own domain.
+      - key: SITE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Order emails (leave empty until the email provider is set up).
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        value: Little Leaf Bloom <orders@littleleafbloom.com>
+      # Off-site backups (leave empty until the storage provider is set up).
+      - key: BACKUP_S3_ENDPOINT
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_ACCESS_KEY_ID
+        sync: false
+      - key: BACKUP_S3_SECRET_ACCESS_KEY
+        sync: false

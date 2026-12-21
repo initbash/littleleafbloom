@@ -1,0 +1,20 @@
+<% if (code) { %>
+  <div class="summary-row discount-row<%= codeError ? ' bad' : '' %>">
+    <span>Code <strong><%= code %></strong><% if (!codeError) { %> · <%= codeLabel %><% } %></span>
+    <span><%= codeError ? '' : '−' + money(discount) %></span>
+  </div>
+  <% if (codeError) { %><p class="note code-error"><%= codeError %></p><% } %>
+  <form class="code-remove" method="post" action="/cart/discount/remove">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+    <button class="link-btn" type="submit">Remove code</button>
+  </form>
+<% } else if (!customer) { %>
+  <p class="note code-signin">Have a discount code? <a href="/account?next=<%= encodeURIComponent(back) %>">Sign in</a> or <a href="/account?mode=register&amp;next=<%= encodeURIComponent(back) %>">create an account</a> to use it.</p>
+<% } else { %>
+  <form class="code-form" method="post" action="/cart/discount">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+    <label for="code-<%= back.slice(1) %>" class="sr-only">Discount code</label>
+    <input class="input" id="code-<%= back.slice(1) %>" name="code" placeholder="Discount code" autocomplete="off" maxlength="40">
+    <button class="btn btn-outline btn-sm" type="submit">Apply</button>
+  </form>
+<% } %>

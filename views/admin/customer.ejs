@@ -1,0 +1,58 @@
+<%- include('_head') %>
+<% const c = s.c; %>
+<div class="top"><h1><%= c.name || c.email %></h1><a class="btn" href="/admin/customers">← Customers</a></div>
+<div class="kpis">
+  <div class="kpi"><div class="l">Orders</div><div class="v"><%= s.orders %></div></div>
+  <div class="kpi"><div class="l">Total spent</div><div class="v"><%= money(s.spent) %></div></div>
+  <div class="kpi"><div class="l">Items in cart</div><div class="v"><%= s.cartItems %></div></div>
+</div>
+<div class="grid">
+  <div>
+    <div class="card table-wrap">
+      <h2>Orders</h2>
+      <% if (!orders.length) { %><p class="muted">No orders.</p><% } else { %>
+      <table>
+        <thead><tr><th>Order</th><th>Items</th><th>Status</th><th>Date</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        <% orders.forEach(o => { %>
+          <tr><td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a></td><td><%= o.items.map(i => i.title).join(', ') %></td><td><span class="status <%= o.status %>"><%= o.status %></span></td><td><%= util.fmtDate(o.createdAt) %></td><td class="num"><%= money(o.total) %></td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+    <div class="card">
+      <h2>Current cart</h2>
+      <% if (!carts.length) { %><p class="muted">Cart is empty.</p><% } %>
+      <% carts.forEach(cart => { const t = store.cartTotals(cart); %>
+        <p class="muted" style="margin-top:0">Last updated <%= util.fmtDate(cart.updatedAt) %></p>
+        <table><tbody>
+          <% t.lines.forEach(l => { %><tr><td><a href="/admin/products/<%= l.product.id %>"><%= l.product.title %></a></td><td class="muted"><%= util.fmtDate(l.addedAt) %></td><td class="num"><%= money(l.product.price) %></td></tr><% }) %>
+          <tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong><%= money(t.subtotal) %></strong></td></tr>
+        </tbody></table>
+      <% }) %>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Contact</h2>
+      <dl class="pairs">
+        <dt>Name</dt><dd><%= c.name || '—' %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= c.email %>"><%= c.email %></a></dd>
+        <dt>Phone</dt><dd><% if (c.phone) { %><a href="tel:<%= c.phone %>"><%= c.phone %></a><% } else { %>—<% } %></dd>
+        <dt>Account</dt><dd><%= c.passwordHash ? 'Registered' : 'Guest checkout' %></dd>
+        <dt>Joined</dt><dd><%= util.fmtDate(c.createdAt) %></dd>
+        <dt>Last seen</dt><dd><%= util.fmtDate(c.lastSeen) %></dd>
+      </dl>
+    </div>
+    <div class="card" style="border-color:#e6b3aa">
+      <h2>Remove customer</h2>
+      <form method="post" action="/admin/customers/<%= c.id %>/delete" data-confirm="Remove <%= c.email %>?">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label class="check"><input type="checkbox" name="deleteOrders"> Also delete their orders (removes them from sales reports and disables their downloads)</label>
+        <button class="btn danger" type="submit">Remove customer</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('_foot') %>

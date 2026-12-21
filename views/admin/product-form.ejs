@@ -1,0 +1,109 @@
+<%- include('_head') %>
+<% const isNew = !p.id || title === 'Add product'; const action = isNew ? '/admin/products/new' : '/admin/products/' + p.id; %>
+<div class="top">
+  <h1><%= isNew ? 'Add product' : p.title %></h1>
+  <div>
+    <a class="btn" href="/admin/products">← Products</a>
+    <% if (!isNew && p.active) { %><a class="btn" href="/product/<%= p.slug %>" target="_blank">View in shop ↗</a><% } %>
+  </div>
+</div>
+<% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<% if (!isNew && typeof stats !== 'undefined') { %><p class="muted" style="margin-top:-8px"><%= stats.units %> sold · <%= money(stats.revenue) %> revenue</p><% } %>
+<form method="post" action="<%= action %>" enctype="multipart/form-data" id="product-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Details</h2>
+        <div class="field"><label for="title">Title</label><input class="input" id="title" name="title" required value="<%= p.title %>"></div>
+        <div class="row">
+          <div class="field"><label for="category">Category</label>
+            <select id="category" name="category"><% Object.entries(CATEGORIES).forEach(([k, c]) => { %><option value="<%= k %>" <%= p.category === k ? 'selected' : '' %>><%= c.label %></option><% }) %></select>
+          </div>
+          <div class="field"><label for="slug">URL slug</label><input class="input" id="slug" name="slug" value="<%= p.slug %>" placeholder="auto from title"></div>
+        </div>
+        <div class="field"><label for="shortDescription">Short description</label><input class="input" id="shortDescription" name="shortDescription" maxlength="300" value="<%= p.shortDescription %>"><div class="hint">One line shown under the title.</div></div>
+        <div class="field"><label for="description">Full description</label><textarea id="description" name="description" rows="7"><%= p.description %></textarea></div>
+        <div class="row">
+          <div class="field"><label for="details">Format details</label><input class="input" id="details" name="details" value="<%= p.details %>" placeholder="e.g. Narrated audiobook · 18 min"></div>
+          <div class="field"><label for="ageRange">Age range</label><input class="input" id="ageRange" name="ageRange" value="<%= p.ageRange %>" placeholder="e.g. 3-7"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Digital product files</h2>
+        <p class="muted" style="margin-top:-6px">What the customer downloads after paying. Audiobooks: MP3/M4A/M4B. eBooks: PDF/EPUB. Coloring books: PDF. ZIP also allowed. Files are stored privately and only served to paying customers.</p>
+        <% if (p.files.length) { %>
+        <div class="files-list" style="margin-bottom:14px">
+          <% p.files.forEach(f => { %>
+            <div class="f">
+              <div><input class="input" name="fileName_<%= f.id %>" value="<%= f.name %>" aria-label="Download name"><div class="muted" style="font-size:12px;margin-top:3px"><%= util.fmtBytes(f.size) %> · uploaded <%= util.fmtDay(f.uploadedAt) %></div></div>
+              <a class="btn sm" href="/admin/products/<%= p.id %>/files/<%= f.id %>">Download</a>
+              <label class="check" style="margin:0"><input type="checkbox" name="removeFile" value="<%= f.id %>"> Remove</label>
+            </div>
+          <% }) %>
+        </div>
+        <% } %>
+        <div class="drop">
+          <label for="files"><strong>Upload files</strong> (you can pick several)</label>
+          <input id="files" name="files" type="file" multiple accept=".pdf,.epub,.mobi,.mp3,.m4a,.m4b,.aac,.ogg,.wav,.flac,.zip,.png,.jpg,.jpeg" style="margin-top:8px;display:block">
+        </div>
+      </div>
+
+      <div class="card" id="bundle-card" <%= p.category === 'bundle' ? '' : 'hidden' %>>
+        <h2>Bundle contents</h2>
+        <p class="muted" style="margin-top:-6px">Buying this bundle unlocks the files of every product ticked here.</p>
+        <% all.filter(x => x.id !== p.id && x.category !== 'bundle').forEach(x => { %>
+          <label class="check"><input type="checkbox" name="bundleItems" value="<%= x.id %>" <%= (p.bundleItems || []).includes(x.id) ? 'checked' : '' %>> <%= x.title %> <span class="muted">· <%= CATEGORIES[x.category].label %> · <%= money(x.price) %></span></label>
+        <% }) %>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Pricing</h2>
+        <div class="row">
+          <div class="field"><label for="price">Price</label><input class="input" id="price" name="price" inputmode="decimal" value="<%= (p.price / 100).toFixed(2) %>"><div class="hint">0 = free</div></div>
+          <div class="field"><label for="compareAtPrice">Compare-at</label><input class="input" id="compareAtPrice" name="compareAtPrice" inputmode="decimal" value="<%= p.compareAtPrice ? (p.compareAtPrice / 100).toFixed(2) : '' %>"><div class="hint">Shown crossed out</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Visibility</h2>
+        <label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Visible in shop</label>
+        <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> Show in “Little Reader Favorites” on the home page</label>
+        <label class="check"><input type="checkbox" name="newMemberGift" <%= p.newMemberGift ? 'checked' : '' %>> Free gift for new accounts (added to every new customer's library when they sign up)</label>
+        <div class="row">
+          <div class="field"><label for="badge">Badge</label><input class="input" id="badge" name="badge" maxlength="20" value="<%= p.badge %>" list="badges" placeholder="Popular!, New!"><datalist id="badges"><option value="Popular!"><option value="New!"><option value="Sale!"></datalist></div>
+          <div class="field"><label for="sortOrder">Sort order</label><input class="input" id="sortOrder" name="sortOrder" type="number" value="<%= p.sortOrder || 0 %>"><div class="hint">Lower shows first</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Cover image</h2>
+        <% if (p.cover) { %><img class="cover-prev" src="/uploads/covers/<%= p.cover %>" alt=""><label class="check"><input type="checkbox" name="removeCover"> Remove cover</label><% } %>
+        <input name="cover" type="file" accept=".jpg,.jpeg,.png,.webp,.gif">
+        <div class="hint muted" style="font-size:13px;margin-top:6px">Square images look best (e.g. 800×800).</div>
+      </div>
+      <div class="card">
+        <h2>Free preview <span class="muted" style="font-weight:400;font-size:14px">(optional, public)</span></h2>
+        <% if (p.preview) { %><p style="margin-top:0"><a href="/uploads/previews/<%= p.preview.stored %>" target="_blank"><%= p.preview.name %></a> · <%= util.fmtBytes(p.preview.size) %></p><label class="check"><input type="checkbox" name="removePreview"> Remove preview</label><% } %>
+        <input name="preview" type="file" accept=".mp3,.m4a,.ogg,.wav,.pdf,.jpg,.jpeg,.png,.webp">
+        <div class="hint muted" style="font-size:13px;margin-top:6px">A short audio clip or sample pages anyone can see on the product page.</div>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:12px"><%= isNew ? 'Create product' : 'Save changes' %></button>
+      <div class="progress" id="upload-progress"><i></i></div>
+      <p class="muted" id="upload-status" style="font-size:13px"></p>
+    </div>
+  </div>
+</form>
+<% if (!isNew) { %>
+<div class="card" style="border-color:#e6b3aa;margin-top:10px">
+  <h2>Delete product</h2>
+  <p class="muted" style="margin-top:-6px">Removes the product and its files. Customers who bought it lose their downloads. To stop selling it but keep downloads working, untick “Visible in shop” instead.</p>
+  <form method="post" action="/admin/products/<%= p.id %>/delete" data-confirm="Delete “<%= p.title %>” and its files permanently?">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="force" value="1">
+    <button class="btn danger" type="submit">Delete product</button>
+  </form>
+</div>
+<% } %>
+<%- include('_foot') %>

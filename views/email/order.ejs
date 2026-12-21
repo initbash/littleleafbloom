@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title><%= order.gift ? 'Your free gift is ready' : 'Order ' + order.number %></title>
+</head>
+<body style="margin:0;padding:0;background:#f7f5e9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f7f5e9;"><%= order.gift ? 'Your free Little Leaf Bloom gift is ready to download.' : 'Thank you for your order. Your downloads are ready.' %></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7f5e9;">
+<tr><td align="center" style="padding:24px 12px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#fbf8ee;border-radius:18px;overflow:hidden;border:1px solid #e8e1c9;">
+    <!-- header -->
+    <tr><td align="center" style="background:#1b232e;padding:26px 24px 22px;">
+      <img src="cid:llb-logo" width="96" height="71" alt="" style="display:block;border:0;width:96px;height:auto;margin:0 auto 8px;">
+      <div style="font-family:'Quicksand',Verdana,Arial,sans-serif;font-weight:700;font-size:26px;line-height:1.1;color:#8cc65d;">Little Leaf Bloom</div>
+    </td></tr>
+    <!-- rainbow strip -->
+    <tr><td style="font-size:0;line-height:0;height:6px;background:#ff6e5f;background-image:linear-gradient(90deg,#ff6e5f 0%,#fbd975 25%,#7dc65a 50%,#67b1e2 75%,#c4583c 100%);">&nbsp;</td></tr>
+
+    <!-- greeting -->
+    <tr><td style="padding:30px 32px 6px;font-family:'Outfit',Arial,Helvetica,sans-serif;color:#1f1f1f;">
+      <h1 style="margin:0 0 10px;font-family:'Quicksand',Verdana,Arial,sans-serif;font-size:24px;line-height:1.25;color:#1f1f1f;">
+        <%= order.gift ? `Your free gift is ready, ${firstName}!` : `Thank you for your order, ${firstName}!` %>
+      </h1>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:#3b3b38;">
+        <% if (order.gift) { %>Welcome to Little Leaf Bloom. Here is your free gift for joining, ready to download any time.<% } else { %>Your payment went through and your books are ready. Download them below, or any time from your order page.<% } %>
+      </p>
+    </td></tr>
+
+    <!-- button -->
+    <tr><td align="center" style="padding:24px 32px 8px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td align="center" bgcolor="#6fbb58" style="border-radius:999px;">
+          <a href="<%= orderUrl %>" style="display:inline-block;padding:14px 30px;font-family:'Inter',Arial,Helvetica,sans-serif;font-weight:600;font-size:16px;color:#ffffff;text-decoration:none;border-radius:999px;">Open your downloads</a>
+        </td>
+      </tr></table>
+    </td></tr>
+
+    <!-- order summary -->
+    <tr><td style="padding:22px 32px 4px;font-family:'Outfit',Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #eee6cc;border-radius:14px;">
+        <tr><td style="padding:16px 18px 6px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-family:'Quicksand',Verdana,Arial,sans-serif;font-weight:700;font-size:17px;color:#1f1f1f;">Order <%= order.number %></td>
+            <td align="right" style="font-size:14px;color:#7b828c;"><%= date %></td>
+          </tr></table>
+        </td></tr>
+        <% order.items.forEach(it => { %>
+        <tr><td style="padding:8px 18px;border-top:1px solid #f1ecd9;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-size:15px;color:#1f1f1f;line-height:1.4;"><%= it.title %></td>
+            <td align="right" style="font-size:15px;color:#1f1f1f;white-space:nowrap;">
+              <% if (it.listPrice > it.price) { %><span style="color:#9aa0a6;text-decoration:line-through;"><%= money(it.listPrice) %></span>&nbsp;<% } %><%= it.price === 0 ? 'Free' : money(it.price) %>
+            </td>
+          </tr></table>
+        </td></tr>
+        <% }) %>
+        <% if (order.discount > 0) { %>
+        <tr><td style="padding:8px 18px;border-top:1px solid #f1ecd9;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-size:14px;color:#3b3b38;">Subtotal</td><td align="right" style="font-size:14px;color:#3b3b38;"><%= money(order.subtotal) %></td>
+          </tr><tr>
+            <td style="font-size:14px;color:#5f9c45;padding-top:4px;">Discount<%= order.discountCode ? ` (${order.discountCode})` : '' %></td><td align="right" style="font-size:14px;color:#5f9c45;padding-top:4px;">&minus;<%= money(order.discount) %></td>
+          </tr></table>
+        </td></tr>
+        <% } %>
+        <tr><td style="padding:10px 18px 16px;border-top:1px solid #f1ecd9;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="font-family:'Quicksand',Verdana,Arial,sans-serif;font-weight:700;font-size:17px;color:#1f1f1f;">Total</td>
+            <td align="right" style="font-family:'Quicksand',Verdana,Arial,sans-serif;font-weight:700;font-size:17px;color:#1f1f1f;"><%= order.total === 0 ? 'Free' : money(order.total) %></td>
+          </tr></table>
+        </td></tr>
+      </table>
+    </td></tr>
+
+    <!-- downloads -->
+    <tr><td style="padding:22px 32px 4px;font-family:'Outfit',Arial,Helvetica,sans-serif;">
+      <h2 style="margin:0 0 10px;font-family:'Quicksand',Verdana,Arial,sans-serif;font-size:19px;color:#1f1f1f;">Your downloads</h2>
+      <% library.forEach(b => { %>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;background:#ffffff;border:1px solid #eee6cc;border-radius:14px;">
+          <tr><td style="padding:14px 18px;">
+            <div style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#7b828c;margin-bottom:2px;"><%= b.category %></div>
+            <div style="font-family:'Quicksand',Verdana,Arial,sans-serif;font-weight:700;font-size:16px;color:#1f1f1f;margin-bottom:6px;"><%= b.title %></div>
+            <% if (b.comingSoon) { %>
+              <div style="font-size:14px;color:#3b3b38;">Coming soon. You will be able to download it from your order page when it launches.</div>
+            <% } else if (!b.files.length) { %>
+              <div style="font-size:14px;color:#3b3b38;"><%= b.bundle ? 'Each book in this bundle is listed separately.' : 'Files are being prepared. They will appear on your order page soon.' %></div>
+            <% } else { b.files.forEach(f => { %>
+              <div style="font-size:14px;line-height:1.7;"><a href="<%= f.url %>" style="color:#2f7d32;font-weight:600;text-decoration:underline;">Download <%= f.name %></a> <span style="color:#9aa0a6;">· <%= f.size %></span></div>
+            <% }) } %>
+          </td></tr>
+        </table>
+      <% }) %>
+    </td></tr>
+
+    <!-- notes -->
+    <tr><td style="padding:14px 32px 28px;font-family:'Outfit',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#3b3b38;">
+      <p style="margin:0 0 10px;"><strong>Keep these links private.</strong> They are unique to your order and work without a password, so please don't forward this email.</p>
+      <% if (order.linkedToAccount) { %><p style="margin:0 0 10px;">Your books are also saved in <a href="<%= accountUrl %>" style="color:#2f7d32;">your account library</a>.</p><% } else { %><p style="margin:0 0 10px;">Want all your books in one place? <a href="<%= accountUrl %>" style="color:#2f7d32;">Create a free account</a> with this email address.</p><% } %>
+      <p style="margin:0;">Questions? Just reply to this email.</p>
+    </td></tr>
+
+    <!-- footer -->
+    <tr><td align="center" style="background:#1b232e;padding:18px 24px;font-family:'Outfit',Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#c9cdd2;">
+      <a href="<%= shopUrl %>" style="color:#8cc65d;text-decoration:none;font-weight:600;">Visit the shop</a><br>
+      Little Leaf Bloom · Audiobooks, ebooks and coloring books for little readers
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

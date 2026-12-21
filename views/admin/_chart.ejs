@@ -1,0 +1,7 @@
+<% const max = Math.max(1, ...series.map(d => d.revenue)); %>
+<div class="chart" role="img" aria-label="Revenue per day">
+  <% series.forEach(d => { %>
+    <div class="bar" style="height:<%= Math.max(1, Math.round(d.revenue / max * 100)) %>%" data-tip="<%= util.fmtDay(d.date) %>: <%= money(d.revenue) %> · <%= d.orders %> order<%= d.orders === 1 ? '' : 's' %>"></div>
+  <% }) %>
+</div>
+<div class="chart-axis"><span><%= util.fmtDay(series[0].date) %></span><span><%= util.fmtDay(series[series.length - 1].date) %></span></div>

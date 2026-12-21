@@ -1,0 +1,37 @@
+<%- include('_head') %>
+<div class="top"><h1>Email list</h1>
+  <div>
+    <a class="btn" href="/admin/emails.csv?subscribers=1">Export subscribers (CSV)</a>
+    <a class="btn primary" href="/admin/emails.csv">Export all emails (CSV)</a>
+  </div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="l">All emails</div><div class="v"><%= all.length %></div><div class="s">accounts, guest checkouts and past orders</div></div>
+  <div class="kpi"><div class="l">Marketing subscribers</div><div class="v"><%= subs.length %></div><div class="s">ticked “Email me about new books and offers”</div></div>
+</div>
+<div class="alert info">Only send newsletters and offers to <strong>subscribers</strong>. Customers who did not opt in gave their email for their order only; mailing them promotions can break anti-spam rules (CAN-SPAM, GDPR) and hurt delivery.</div>
+<div class="grid">
+  <div class="card">
+    <h2>Subscribers: copy and paste</h2>
+    <p class="muted" style="margin-top:-6px">Paste into the To/BCC field of your email tool, or import the CSV.</p>
+    <textarea readonly rows="6" style="width:100%"><%= subs.map(r => r.email).join(', ') %></textarea>
+  </div>
+  <div class="card">
+    <h2>All emails: copy and paste</h2>
+    <p class="muted" style="margin-top:-6px">For order-related messages, not promotions.</p>
+    <textarea readonly rows="6" style="width:100%"><%= all.map(r => r.email).join(', ') %></textarea>
+  </div>
+</div>
+<div class="card table-wrap">
+  <% if (!all.length) { %><p class="muted">No emails yet.</p><% } else { %>
+  <table>
+    <thead><tr><th>Email</th><th>Name</th><th>Subscriber</th><th>Source</th><th class="num">Orders</th><th class="num">Spent</th><th>First seen</th></tr></thead>
+    <tbody>
+    <% all.forEach(r => { %>
+      <tr><td><a href="mailto:<%= r.email %>"><%= r.email %></a></td><td><%= r.name %></td><td><span class="status <%= r.optIn ? 'on' : 'off' %>"><%= r.optIn ? 'Yes' : 'No' %></span></td><td><%= r.source %></td><td class="num"><%= r.orders %></td><td class="num"><%= money(r.spent) %></td><td><%= util.fmtDay(r.joined) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

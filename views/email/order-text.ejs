@@ -1,0 +1,18 @@
+<%= order.gift ? `Your free gift is ready, ${firstName}!` : `Thank you for your order, ${firstName}!` %>
+
+Order <%= order.number %> · <%= date %>
+<% order.items.forEach(it => { %>
+- <%= it.title %>: <%= it.price === 0 ? 'Free' : money(it.price) %><% }) %>
+<% if (order.discount > 0) { %>Discount<%= order.discountCode ? ` (${order.discountCode})` : '' %>: -<%= money(order.discount) %>
+<% } %>Total: <%= order.total === 0 ? 'Free' : money(order.total) %>
+
+Open your downloads: <%= orderUrl %>
+<% library.forEach(b => { %>
+<%= b.title %> (<%= b.category %>)<% if (b.comingSoon) { %>
+  Coming soon. It will appear on your order page when it launches.<% } else { b.files.forEach(f => { %>
+  <%= f.name %> (<%= f.size %>): <%= f.url %><% }) } %>
+<% }) %>
+Keep these links private. They are unique to your order and work without a password.
+
+Questions? Just reply to this email.
+Little Leaf Bloom · <%= shopUrl %>

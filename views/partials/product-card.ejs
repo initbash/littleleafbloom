@@ -1,0 +1,21 @@
+<% const cat = CATEGORIES[p.category]; const soon = isComingSoon(p); %>
+<article class="product-card<%= soon ? ' soon' : '' %>">
+  <% if (soon) { %><span class="badge right soon-badge">Coming Soon</span><% } %>
+  <% if (p.badge && !soon) { %><span class="badge <%= /new/i.test(p.badge) ? 'right' : 'left' %>"><%= p.badge %></span><% } %>
+  <a class="cover" href="/product/<%= p.slug %>" tabindex="-1" aria-hidden="true">
+    <% if (p.cover) { %><img src="/uploads/covers/<%= p.cover %>" alt="" loading="lazy"><% } else { %><span class="ph"><%= cat.label %></span><% } %>
+  </a>
+  <span class="tag <%= cat.pill %>"><%= cat.label %></span>
+  <h3><a href="/product/<%= p.slug %>"><%= p.title %></a></h3>
+  <p class="price"><% if (p.compareAtPrice > p.price) { %><s><%= money(p.compareAtPrice) %></s><% } %><%= p.price === 0 ? 'Free' : money(p.price) %></p>
+  <% if (p.newMemberGift && !soon) { %><p class="gift-note">Free with a new account</p><% } %>
+  <% if (soon) { %>
+  <button class="btn btn-green" type="button" disabled>Coming Soon</button>
+  <% } else { %>
+  <form method="post" action="/cart/add" data-add-to-cart>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="productId" value="<%= p.id %>">
+    <button class="btn btn-green" type="submit">Add to Cart</button>
+  </form>
+  <% } %>
+</article>

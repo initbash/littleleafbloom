@@ -1,0 +1,35 @@
+<%- include('_head') %>
+<div class="top"><h1>Customers</h1><div><a class="btn" href="/admin/emails">Email list</a> <a class="btn" href="/admin/customers.csv">Export CSV</a></div></div>
+<form class="filters card" method="get" style="padding:14px">
+  <input class="input" type="search" name="q" value="<%= q %>" placeholder="Name, email or phone">
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="card table-wrap">
+  <% if (!list.length) { %><p class="muted">No customers yet.</p><% } else { %>
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Account</th><th>Subscriber</th><th class="num">Orders</th><th class="num">Spent</th><th class="num">In cart</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(s => { %>
+      <tr>
+        <td><a href="/admin/customers/<%= s.c.id %>"><strong><%= s.c.name || '—' %></strong></a></td>
+        <td><a href="mailto:<%= s.c.email %>"><%= s.c.email %></a></td>
+        <td><%= s.c.phone %></td>
+        <td><%= s.c.passwordHash ? 'Registered' : 'Guest' %></td>
+        <td><%= s.c.marketingOptIn ? 'Yes' : 'No' %></td>
+        <td class="num"><%= s.orders %></td>
+        <td class="num"><%= money(s.spent) %></td>
+        <td class="num"><%= s.cartItems %></td>
+        <td><%= util.fmtDay(s.c.createdAt) %></td>
+        <td class="num">
+          <a class="btn sm" href="/admin/customers/<%= s.c.id %>">View</a>
+          <form class="inline" method="post" action="/admin/customers/<%= s.c.id %>/delete" data-confirm="Remove customer <%= s.c.email %>? Their orders stay in sales history.">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

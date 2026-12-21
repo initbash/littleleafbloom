@@ -1,0 +1,29 @@
+<%- include('_head') %>
+<div class="top"><h1>Orders</h1><a class="btn" href="/admin/orders.csv">Export CSV</a></div>
+<form class="filters card" method="get" style="padding:14px">
+  <input class="input" type="search" name="q" value="<%= q %>" placeholder="Order #, email, name, phone, product">
+  <select name="status"><option value="">All statuses</option><% ['paid','pending','refunded','cancelled'].forEach(s => { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card table-wrap">
+  <% if (!list.length) { %><p class="muted">No orders found.</p><% } else { %>
+  <table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Items</th><th>Status</th><th>Payment</th><th>Date</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    <% list.forEach(o => { %>
+      <tr>
+        <td><a href="/admin/orders/<%= o.id %>"><strong><%= o.number %></strong></a></td>
+        <td><% if (o.customerId) { %><a href="/admin/customers/<%= o.customerId %>"><%= o.name || o.email %></a><% } else { %><%= o.name || o.email %><% } %><div class="muted" style="font-size:13px"><%= o.email %></div></td>
+        <td><%= o.phone %></td>
+        <td><%= o.items.map(i => i.title).join(', ') %></td>
+        <td><span class="status <%= o.status %>"><%= o.status %></span></td>
+        <td><%= o.payment.provider || '—' %></td>
+        <td><%= util.fmtDate(o.createdAt) %></td>
+        <td class="num"><%= money(o.total) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

@@ -1,0 +1,71 @@
+<%- include('_head') %>
+<div class="top"><h1>Order <%= o.number %> <span class="status <%= o.status %>" style="font-size:14px;vertical-align:middle"><%= o.status %></span></h1><a class="btn" href="/admin/orders">← Orders</a></div>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Items</h2>
+      <table>
+        <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th></tr></thead>
+        <tbody>
+          <% o.items.forEach(i => { %><tr><td><a href="/admin/products/<%= i.productId %>"><%= i.title %></a></td><td><%= CATEGORIES[i.category] ? CATEGORIES[i.category].label : i.category %></td><td class="num"><% if (i.listPrice > i.price) { %><s class="muted"><%= money(i.listPrice) %></s> <% } %><%= money(i.price) %></td></tr><% }) %>
+          <% if (o.discount) { %><tr><td colspan="2">Discount code <a href="/admin/discounts"><strong><%= o.discountCode %></strong></a></td><td class="num">−<%= money(o.discount) %></td></tr><% } %>
+          <tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong><%= money(o.total) %></strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Payment</h2>
+      <dl class="pairs">
+        <dt>Provider</dt><dd><%= o.payment.provider || '—' %></dd>
+        <dt>Created</dt><dd><%= util.fmtDate(o.createdAt) %></dd>
+        <dt>Paid</dt><dd><%= o.paidAt ? util.fmtDate(o.paidAt) : '—' %></dd>
+        <% if (o.payment.sessionId) { %><dt>Stripe session</dt><dd style="word-break:break-all"><%= o.payment.sessionId %></dd><% } %>
+        <% if (o.payment.paymentIntent) { %><dt>Payment intent</dt><dd><a href="https://dashboard.stripe.com/payments/<%= o.payment.paymentIntent %>" target="_blank" rel="noopener"><%= o.payment.paymentIntent %></a></dd><% } %>
+        <dt>Downloads</dt><dd><%= o.downloads || 0 %></dd>
+        <dt>Customer link</dt><dd><a href="/order/<%= o.accessToken %>" target="_blank">Open order page ↗</a> <span class="muted">(private; send to the customer if they lose it)</span></dd>
+      </dl>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Customer</h2>
+      <dl class="pairs">
+        <dt>Name</dt><dd><%= o.name %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= o.email %>"><%= o.email %></a></dd>
+        <dt>Phone</dt><dd><%= o.phone %></dd>
+      </dl>
+      <% if (c) { %><p><a href="/admin/customers/<%= c.id %>">Customer profile →</a></p><% } else { %><p class="muted">Customer record deleted.</p><% } %>
+    </div>
+    <div class="card">
+      <h2>Confirmation email</h2>
+      <% const conf = o.confirmation || {}; %>
+      <p style="margin-top:0"><% if (conf.sentAt) { %>Sent to <%= conf.to %> on <%= util.fmtDate(conf.sentAt) %><%= conf.preview ? ' (saved as preview, email not set up)' : '' %>.<% } else if (conf.error) { %><span style="color:#b3261e">Not sent: <%= conf.error %></span><% } else if (o.status === 'paid') { %>Not sent.<% } else { %>Sent once the order is paid.<% } %></p>
+      <% if (o.status === 'paid') { %>
+      <form method="post" action="/admin/orders/<%= o.id %>/email">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn" type="submit"><%= conf.sentAt ? 'Send again' : 'Send now' %></button>
+      </form>
+      <% } %>
+    </div>
+    <div class="card">
+      <h2>Update status</h2>
+      <form method="post" action="/admin/orders/<%= o.id %>/status">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><select name="status"><% ['paid','pending','refunded','cancelled'].forEach(s => { %><option value="<%= s %>" <%= o.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+        <% if (o.payment.provider === 'stripe' && o.payment.paymentIntent && o.status === 'paid') { %>
+          <label class="check"><input type="checkbox" name="stripeRefund"> Also refund the payment in Stripe (when choosing “refunded”)</label>
+        <% } %>
+        <p class="muted" style="font-size:13px">Only “paid” orders can download files.</p>
+        <button class="btn primary" type="submit">Save status</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Delete order</h2>
+      <form method="post" action="/admin/orders/<%= o.id %>/delete" data-confirm="Delete order <%= o.number %>? This removes it from sales reports.">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn danger" type="submit">Delete order</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('_foot') %>

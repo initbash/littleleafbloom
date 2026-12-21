@@ -1,0 +1,103 @@
+<%- include('_head') %>
+<div class="top"><h1>Settings</h1></div>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Shop</h2>
+      <form method="post" action="/admin/settings/shop">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <p class="muted" style="font-size:14px;margin-top:0">Coming-soon categories stay visible in the shop but cannot be added to the cart, bought or downloaded.</p>
+        <% Object.entries(CATEGORIES).forEach(([key, c]) => { %>
+          <label class="check"><input type="checkbox" name="comingSoon" value="<%= key %>" <%= shopSettings.comingSoon.includes(key) ? 'checked' : '' %>> <%= c.plural %>: coming soon</label>
+        <% }) %>
+        <p class="muted" style="font-size:14px">Free gifts for new accounts: <%= giftProducts().map(g => g.title).join(', ') || 'none' %>. Set this on a product's edit page.</p>
+        <button class="btn primary" type="submit">Save shop settings</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Payments</h2>
+      <dl class="pairs">
+        <dt>Stripe</dt><dd><%= stripeEnabled ? (live ? 'Connected (live mode)' : 'Connected (test key)') : 'Not connected: test mode' %></dd>
+        <dt>Webhook</dt><dd><%= webhook ? 'Signing secret set' : 'Not set (recommended for reliable payment confirmation)' %></dd>
+      </dl>
+      <p class="muted" style="font-size:14px">Stripe keys live in the <code>.env</code> file in the site folder: <code>STRIPE_SECRET_KEY</code> and <code>STRIPE_WEBHOOK_SECRET</code>. Restart the site after changing them. The webhook URL is <code>&lt;your site&gt;/stripe/webhook</code> with event <code>checkout.session.completed</code>.</p>
+    </div>
+    <div class="card" id="email">
+      <h2>Order emails</h2>
+      <% if (typeof mail !== 'undefined') { %>
+      <dl class="pairs">
+        <dt>Status</dt><dd><%= mail.configured ? 'Sending through ' + mail.host : 'Not set up: emails are saved to data/outbox instead of being sent' %></dd>
+        <dt>From</dt><dd><%= mail.from %></dd>
+        <dt>Links point to</dt><dd><%= mail.siteUrl %></dd>
+      </dl>
+      <p class="muted" style="font-size:14px">Each paid order (and each free gift) gets a confirmation email with the order details and private download links. Set <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>MAIL_FROM</code> and <code>SITE_URL</code> in <code>.env</code>, then restart.</p>
+      <form method="post" action="/admin/settings/test-email" class="row" style="align-items:flex-end">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field" style="flex:1"><label for="te">Send a test email to</label><input class="input" id="te" name="to" type="email" required></div>
+        <div class="field"><button class="btn" type="submit">Send test</button></div>
+      </form>
+      <% } else { %><p class="muted">Restart the site to see email settings.</p><% } %>
+    </div>
+    <div class="card" id="backups">
+      <h2>Backups</h2>
+      <% if (typeof backups !== 'undefined') { const st = backups.status; %>
+      <dl class="pairs">
+        <dt>Schedule</dt><dd>Daily after <%= String(backups.hour).padStart(2, '0') %>:00, kept <%= backups.keepDays %> days</dd>
+        <dt>Off-site</dt><dd><%= backups.remote ? 'On (bucket ' + backups.bucket + ')' : 'Not set up: backups are only on this computer' %></dd>
+        <dt>Last backup</dt><dd><%= st.lastOkAt ? util.fmtDate(st.lastOkAt) + (st.last && st.last.remote ? ' · local + off-site' : ' · local only') : 'None yet' %></dd>
+        <% if (st.fileCount !== undefined) { %><dt>Contents</dt><dd>Database + <%= st.fileCount %> uploaded files (<%= util.fmtBytes(st.totalBytes || 0) %>)</dd><% } %>
+        <% if (st.lastError) { %><dt>Last error</dt><dd style="color:#b3261e"><%= st.lastError %> (<%= util.fmtDate(st.lastErrorAt) %>)</dd><% } %>
+      </dl>
+      <form method="post" action="/admin/backups/run" style="margin:12px 0">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn primary" type="submit">Back up now</button>
+      </form>
+      <% if (backups.local.length) { %>
+        <details><summary class="muted" style="cursor:pointer">Local copies (<%= backups.local.length %>)</summary>
+          <table><tbody><% backups.local.forEach(b => { %><tr><td><%= b.date %></td><td class="muted"><%= util.fmtBytes(b.size) %></td><td class="num"><a href="/admin/backups/<%= b.date %>">Download</a></td></tr><% }) %></tbody></table>
+        </details>
+      <% } %>
+      <p class="muted" style="font-size:14px">To restore: close start.bat, run <code>restore.bat</code> in the site folder and pick a date. It brings back customers, accounts, orders, products, settings and every uploaded book, cover and preview. The current database is kept as a copy first.</p>
+      <% } else { %><p class="muted">Restart the site to see backup settings.</p><% } %>
+    </div>
+    <% if (typeof conn !== 'undefined') { %>
+    <div class="card" id="connection">
+      <h2>Connection check</h2>
+      <dl class="pairs">
+        <dt>Your address as seen by the site</dt><dd><code><%= conn.ip %></code></dd>
+        <dt>Forwarded-for chain</dt><dd style="word-break:break-all"><code><%= conn.forwarded || '(none)' %></code></dd>
+        <dt>TRUST_PROXY</dt><dd><code><%= String(conn.trustProxy) %></code></dd>
+      </dl>
+      <p class="muted" style="font-size:14px">Login limits count attempts per visitor address. When the site is online, the first line must show your real IP address (search "what is my IP"). If it shows a different address, the TRUST_PROXY setting needs changing.</p>
+    </div>
+    <% } %>
+    <div class="card">
+      <h2>Admins</h2>
+      <table><tbody>
+        <% admins.forEach(a => { %>
+          <tr><td><strong><%= a.username %></strong><% if (a.id === admin.id) { %> <span class="muted">(you)</span><% } %></td><td class="muted"><%= util.fmtDay(a.createdAt) %></td>
+          <td class="num"><% if (a.id !== admin.id) { %><form class="inline" method="post" action="/admin/settings/admins/<%= a.id %>/delete" data-confirm="Remove admin <%= a.username %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">Remove</button></form><% } %></td></tr>
+        <% }) %>
+      </tbody></table>
+      <form method="post" action="/admin/settings/admins" style="margin-top:16px">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="row">
+          <div class="field"><label for="nu">New admin username</label><input class="input" id="nu" name="username" autocomplete="off"></div>
+          <div class="field"><label for="np">Password (10+)</label><input class="input" id="np" name="password" type="password" autocomplete="new-password"></div>
+        </div>
+        <button class="btn" type="submit">Add admin</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Change your password</h2>
+    <form method="post" action="/admin/settings/password">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="cur">Current password</label><input class="input" id="cur" name="current" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="pw">New password</label><input class="input" id="pw" name="password" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="pw2">Repeat new password</label><input class="input" id="pw2" name="password2" type="password" autocomplete="new-password"></div>
+      <button class="btn primary" type="submit">Change password</button>
+    </form>
+  </div>
+</div>
+<%- include('_foot') %>

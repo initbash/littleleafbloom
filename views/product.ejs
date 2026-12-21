@@ -1,0 +1,86 @@
+<%- include('partials/head') %>
+<%- include('partials/header', { category: p.category }) %>
+<% const cat = CATEGORIES[p.category]; const soon = isComingSoon(p); const gift = p.newMemberGift && !soon; const fileTypes = [...new Set((p.files || []).map(f => (f.name.split('.').pop() || '').toUpperCase()))].filter(Boolean); %>
+<main>
+  <% if (flash) { %><div class="wrap" style="margin-top:20px"><div class="alert <%= flash.type === 'error' ? 'error' : 'ok' %>"><%= flash.text %></div></div><% } %>
+  <div class="wrap page" style="padding-top:56px">
+    <p style="margin:0 0 24px"><a href="/shop?category=<%= p.category %>">← <%= cat.plural %></a></p>
+    <div class="product-layout">
+      <div class="product-cover">
+        <% if (soon) { %><span class="badge right soon-badge">Coming Soon</span><% } else if (p.badge) { %><span class="badge <%= /new/i.test(p.badge) ? 'right' : 'left' %>"><%= p.badge %></span><% } %>
+        <% if (p.cover) { %><img src="/uploads/covers/<%= p.cover %>" alt="Cover of <%= p.title %>"><% } else { %><div class="ph" style="aspect-ratio:1;display:grid;place-items:center;background:#efe8d6;border-radius:12px;font:700 28px var(--title);color:#9a8f76"><%= cat.label %></div><% } %>
+      </div>
+      <div class="product-info">
+        <span class="tag <%= cat.pill %>"><%= cat.label %></span>
+        <h1><%= p.title %></h1>
+        <p class="price"><% if (p.compareAtPrice > p.price) { %><s><%= money(p.compareAtPrice) %></s><% } %><%= p.price === 0 ? 'Free' : money(p.price) %></p>
+        <% if (p.shortDescription) { %><p class="lead"><%= p.shortDescription %></p><% } %>
+        <ul class="facts">
+          <% if (p.details) { %><li><%= p.details %></li><% } %>
+          <% if (p.ageRange) { %><li>Ages <%= p.ageRange %></li><% } %>
+          <% if (fileTypes.length) { %><li><%= fileTypes.join(', ') %></li><% } %>
+          <li><%= soon ? 'Coming soon' : 'Instant download' %></li>
+        </ul>
+        <% if (soon) { %>
+        <div class="buy-row">
+          <button class="btn btn-green" type="button" disabled>Coming Soon</button>
+        </div>
+        <p class="note"><%= cat.plural %> are coming soon. This title will be available to buy here when they launch.</p>
+        <% } else if (owned) { %>
+        <div class="buy-row">
+          <a class="btn btn-green" href="/account">In your library ✓</a>
+        </div>
+        <% } else { %>
+        <% if (gift && !customer) { %>
+        <div class="gift-box">
+          <strong>Free for new members</strong>
+          <p>Create a free account and the <%= p.title %> is added to your library at no cost.</p>
+          <a class="btn btn-green" href="/account?mode=register&amp;next=/account">Create account, get it free</a>
+        </div>
+        <% } %>
+        <div class="buy-row">
+          <form method="post" action="/cart/add" data-add-to-cart>
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="productId" value="<%= p.id %>">
+            <button class="btn btn-green" type="submit"><%= inCart ? 'In Cart ✓' : 'Add to Cart' %></button>
+          </form>
+          <form method="post" action="/cart/add">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="productId" value="<%= p.id %>">
+            <input type="hidden" name="buyNow" value="1">
+            <button class="btn btn-outline" type="submit">Buy Now</button>
+          </form>
+        </div>
+        <% } %>
+        <% if (p.description) { %><p class="desc" style="margin-top:28px"><%= p.description %></p><% } %>
+        <% if (p.preview) { const ext = p.preview.name.split('.').pop().toLowerCase(); %>
+          <div class="preview-box">
+            <strong>Free preview</strong>
+            <% if (['mp3','m4a','ogg','wav'].includes(ext)) { %>
+              <audio controls preload="none" src="/uploads/previews/<%= p.preview.stored %>" style="margin-top:10px"></audio>
+            <% } else if (['jpg','jpeg','png','webp'].includes(ext)) { %>
+              <img src="/uploads/previews/<%= p.preview.stored %>" alt="Preview page" style="margin-top:10px;border-radius:10px">
+            <% } else { %>
+              <p style="margin:8px 0 0"><a href="/uploads/previews/<%= p.preview.stored %>" target="_blank" rel="noopener">Open sample pages (PDF)</a></p>
+            <% } %>
+          </div>
+        <% } %>
+        <% if (included.length) { %>
+          <div class="included">
+            <strong>Included in this bundle</strong>
+            <% included.forEach(i => { %>
+              <a href="/product/<%= i.slug %>"><% if (i.cover) { %><img src="/uploads/covers/<%= i.cover %>" alt=""><% } %><span><%= i.title %> · <%= CATEGORIES[i.category].label %><% if (isComingSoon(i)) { %> · <em>coming soon</em><% } %></span></a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <% if (related.length) { %>
+      <h2 class="sub">More <%= cat.plural %></h2>
+      <div class="products">
+        <% related.forEach(r => { %><%- include('partials/product-card', { p: r }) %><% }) %>
+      </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

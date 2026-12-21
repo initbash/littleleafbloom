@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading: 'My Library', sub: 'Hi ' + (customer.name || customer.email) + '!' }) %>
+  <div class="wrap page">
+    <% if (library.length) { %>
+      <%- include('partials/library', { library }) %>
+    <% } else { %>
+      <div class="empty"><img src="/img/cat-coloring.webp" alt=""><p>No books yet.</p><a class="btn btn-green" href="/shop">Shop All Books</a></div>
+    <% } %>
+    <div class="grid-2" style="margin-top:44px">
+      <div class="card">
+        <h2 style="font-size:24px;margin-bottom:12px">Orders</h2>
+        <% if (!orders.length) { %><p class="note">No orders yet.</p><% } %>
+        <% orders.forEach(o => { %>
+          <div class="summary-row"><a href="/order/<%= o.accessToken %>"><%= o.number %></a><span><%= util.fmtDay(o.createdAt) %> · <%= money(o.total) %> · <%= o.status %></span></div>
+        <% }) %>
+      </div>
+      <form class="card" method="post" action="/account/profile">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h2 style="font-size:24px;margin-bottom:12px">Profile</h2>
+        <div class="field"><label for="name">Name</label><input class="input" id="name" name="name" value="<%= customer.name %>"></div>
+        <div class="field"><label>Email</label><input class="input" value="<%= customer.email %>" readonly></div>
+        <div class="field"><label for="phone">Phone</label><input class="input" id="phone" name="phone" value="<%= customer.phone %>"></div>
+        <input type="hidden" name="marketingShown" value="1">
+        <label class="check"><input type="checkbox" name="marketing" <%= customer.marketingOptIn ? 'checked' : '' %>> <span>Email me about new books and offers. You can unsubscribe anytime.</span></label>
+        <button class="btn btn-green" type="submit">Save</button>
+      </form>
+    </div>
+    <form method="post" action="/account/logout" style="margin-top:28px;text-align:center">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-outline" type="submit">Sign out</button>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

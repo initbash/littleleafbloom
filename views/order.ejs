@@ -1,0 +1,35 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading: order.status === 'paid' ? 'Thank you!' : 'Order ' + order.number, sub: order.status === 'paid' ? 'Your books are ready.' : '' }) %>
+  <div class="wrap page">
+    <div class="card" style="margin-bottom:30px">
+      <div class="grid-2">
+        <div>
+          <h2 style="font-size:24px">Order <%= order.number %></h2>
+          <p style="margin:6px 0 0">Placed <%= util.fmtDate(order.createdAt) %> · <strong><%= money(order.total) %></strong><% if (order.discount) { %> <span class="note">(saved <%= money(order.discount) %> with code <%= order.discountCode %>)</span><% } %></p>
+          <p style="margin:4px 0 0">Status: <strong><%= order.status === 'paid' ? 'Paid' : order.status === 'pending' ? 'Awaiting payment' : order.status[0].toUpperCase() + order.status.slice(1) %></strong></p>
+        </div>
+        <div>
+          <p class="note" style="margin:0">Bookmark this page. It is your private download link for this order<%= order.email ? ' (' + order.email + ')' : '' %>.</p>
+        </div>
+      </div>
+    </div>
+    <% if (order.status === 'pending') { %>
+      <div class="alert info">We have not received payment confirmation yet. If you just paid, reload this page in a few seconds.</div>
+    <% } else if (order.status !== 'paid') { %>
+      <div class="alert error">This order is <%= order.status %>. Downloads are not available.</div>
+    <% } else { %>
+      <%- include('partials/library', { library }) %>
+      <% if (!customer && justPlaced) { %>
+        <div class="card" style="margin-top:30px">
+          <h2 style="font-size:24px">Save these books to an account</h2>
+          <p style="margin:6px 0 16px">Create a password to find your purchases any time from any device.</p>
+          <a class="btn btn-green" href="/account?mode=register&claim=<%= order.accessToken %>&next=/account">Create account</a>
+          <a class="btn btn-outline" style="margin-left:10px" href="/account?claim=<%= order.accessToken %>&next=/account">I have an account</a>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

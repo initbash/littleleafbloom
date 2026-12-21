@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading: 'Your Cart' }) %>
+  <div class="wrap page">
+    <% if (cancelled) { %><div class="alert info">Payment was cancelled. Your cart is saved.</div><% } %>
+    <% if (!lines.length) { %>
+      <div class="empty"><img src="/img/cat-ebook.webp" alt=""><p>Your cart is empty.</p><a class="btn btn-green" href="/shop">Shop All Books</a></div>
+    <% } else { %>
+    <div class="cart-layout">
+      <div class="card">
+        <% lines.forEach(l => { const p = l.product; %>
+          <div class="cart-line">
+            <% if (p.cover) { %><img src="/uploads/covers/<%= p.cover %>" alt=""><% } else { %><span class="ph"></span><% } %>
+            <div>
+              <h3><a href="/product/<%= p.slug %>"><%= p.title %></a></h3>
+              <span class="tag <%= CATEGORIES[p.category].pill %>" style="margin-top:6px"><%= CATEGORIES[p.category].label %></span>
+            </div>
+            <span class="price"><%= p.price === 0 ? 'Free' : money(p.price) %></span>
+            <form method="post" action="/cart/remove">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="productId" value="<%= p.id %>">
+              <button class="link-btn" type="submit" aria-label="Remove <%= p.title %>">Remove</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+      <aside class="card">
+        <h2 style="font-size:26px;margin-bottom:14px">Order Summary</h2>
+        <div class="summary-row"><span>Items</span><span><%= lines.length %></span></div>
+        <% if (discount) { %><div class="summary-row"><span>Subtotal</span><span><%= money(subtotal) %></span></div><% } %>
+        <%- include('partials/discount-box', { back: '/cart' }) %>
+        <div class="summary-row total"><span>Total</span><span><%= money(total) %></span></div>
+        <a class="btn btn-green btn-block" style="margin-top:20px" href="/checkout">Checkout</a>
+        <p class="note" style="margin-top:14px">Digital downloads. Files are available right after payment on your order page and in your library.</p>
+      </aside>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

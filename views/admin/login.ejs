@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title><%= title %></title><link rel="stylesheet" href="<%= asset('/css/admin.css') %>"><link rel="icon" href="/img/favicon.png"></head>
+<body class="auth">
+<form class="card" method="post" action="/admin/login">
+  <div class="brand"><img src="/img/logo.webp" alt="">Little Leaf Bloom</div>
+  <h1 style="font-size:22px;margin-bottom:14px">Admin sign in</h1>
+  <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" autocomplete="username" required autofocus></div>
+  <div class="field"><label for="p">Password</label><input class="input" id="p" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn primary" style="width:100%;justify-content:center" type="submit">Sign in</button>
+</form>
+</body></html>

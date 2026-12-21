@@ -1,0 +1,11 @@
+<section class="page-hero">
+  <span class="sparkle" style="left:8%;top:30%"><%- include('sparkle', { size: 22 }) %></span>
+  <span class="sparkle gold" style="left:86%;top:24%"><%- include('sparkle', { size: 26 }) %></span>
+  <span class="sparkle" style="left:72%;top:62%"><%- include('sparkle', { size: 16 }) %></span>
+  <div class="wrap">
+    <h1><%= heading %></h1>
+    <% if (typeof sub !== 'undefined' && sub) { %><p><%= sub %></p><% } %>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C360 70 900 66 1440 22V60H0Z" fill="#f7f5e9"/></svg>
+</section>
+<% if (flash) { %><div class="wrap" style="margin-top:20px"><div class="alert <%= flash.type === 'error' ? 'error' : 'ok' %>"><%= flash.text %></div></div><% } %>

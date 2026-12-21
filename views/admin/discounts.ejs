@@ -1,0 +1,32 @@
+<%- include('_head') %>
+<div class="top"><h1>Discount codes</h1><a class="btn primary" href="/admin/discounts/new">+ New code</a></div>
+<p class="muted" style="margin-top:-12px">Customers enter codes in their cart or at checkout. A use is counted when an order with the code is paid; refunds free the use again.</p>
+<div class="card table-wrap">
+  <% if (!list.length) { %><p class="muted">No discount codes yet. <a href="/admin/discounts/new">Create the first one.</a></p><% } else { %>
+  <table>
+    <thead><tr><th>Code</th><th>Discount</th><th>Applies to</th><th>Limits</th><th class="num">Uses</th><th class="num">Given</th><th class="num">Order revenue</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(s => { const d = s.d; %>
+      <tr>
+        <td><a href="/admin/discounts/<%= d.id %>"><strong><%= d.code %></strong></a><% if (d.note) { %><div class="muted" style="font-size:13px"><%= d.note %></div><% } %></td>
+        <td><%= s.label %></td>
+        <td><%= d.categories && d.categories.length ? d.categories.map(c => CATEGORIES[c].plural).join(', ') : 'Everything' %></td>
+        <td class="muted" style="font-size:13px">
+          <%= [d.minSubtotal ? 'min ' + money(d.minSubtotal) : '', d.onePerCustomer ? 'once per customer' : '', d.startsAt ? 'from ' + util.fmtDay(d.startsAt) : '', d.expiresAt ? 'until ' + util.fmtDay(d.expiresAt) : ''].filter(Boolean).join(' · ') || '—' %>
+        </td>
+        <td class="num"><%= s.uses %><%= d.maxUses ? ' / ' + d.maxUses : '' %></td>
+        <td class="num"><%= money(s.given) %></td>
+        <td class="num"><%= money(s.revenue) %></td>
+        <td><span class="status <%= s.status[0] %>"><%= s.status[1] %></span></td>
+        <td class="num" style="white-space:nowrap">
+          <a class="btn sm" href="/admin/discounts/<%= d.id %>">Edit</a>
+          <form class="inline" method="post" action="/admin/discounts/<%= d.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm" type="submit"><%= d.active ? 'Disable' : 'Enable' %></button></form>
+          <form class="inline" method="post" action="/admin/discounts/<%= d.id %>/delete" data-confirm="Delete code <%= d.code %>? Past orders keep it in their history."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

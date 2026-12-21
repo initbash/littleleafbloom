@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading, sub: 'Instant digital downloads for curious young minds.' }) %>
+  <div class="wrap page">
+    <% if (category && comingSoon(category)) { %><div class="alert ok soon-alert"><%= CATEGORIES[category].plural %> are coming soon. Have a look at what's on the way.</div><% } %>
+    <div class="toolbar">
+      <div class="chips">
+        <a class="pill <%= !category && !free ? 'active' : '' %>" href="/shop">All</a>
+        <% Object.entries(CATEGORIES).forEach(([k, c]) => { %>
+          <a class="pill <%= category === k ? 'active' : '' %>" href="/shop?category=<%= k %>"><%= c.plural %></a>
+        <% }) %>
+        <a class="pill <%= free ? 'active' : '' %>" href="/shop?free=1">Free</a>
+      </div>
+      <form method="get" action="/shop">
+        <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+        <label class="sr-only" for="q">Search</label>
+        <input class="input" id="q" type="search" name="q" value="<%= q %>" placeholder="Search…" style="width:200px">
+        <label class="sr-only" for="sort">Sort</label>
+        <select class="input" id="sort" name="sort" style="width:170px" data-autosubmit>
+          <option value="" <%= !sort ? 'selected' : '' %>>Featured</option>
+          <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Newest</option>
+          <option value="price-asc" <%= sort === 'price-asc' ? 'selected' : '' %>>Price: low to high</option>
+          <option value="price-desc" <%= sort === 'price-desc' ? 'selected' : '' %>>Price: high to low</option>
+          <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Name</option>
+        </select>
+      </form>
+    </div>
+    <% if (products.length) { %>
+      <div class="products" style="row-gap:44px">
+        <% products.forEach(p => { %><%- include('partials/product-card', { p }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty"><img src="/img/cat-audiobook.webp" alt=""><p>Nothing here yet. <a href="/shop">See all books</a>.</p></div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,33 @@
+<%- include('_head') %>
+<div class="top"><h1>Products</h1><a class="btn primary" href="/admin/products/new">+ Add product</a></div>
+<form class="filters card" method="get" style="padding:14px">
+  <input class="input" type="search" name="q" value="<%= q %>" placeholder="Search title">
+  <select name="category"><option value="">All categories</option><% Object.entries(CATEGORIES).forEach(([k, c]) => { %><option value="<%= k %>" <%= cat === k ? 'selected' : '' %>><%= c.plural %></option><% }) %></select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card table-wrap">
+  <% if (!list.length) { %><p class="muted">No products. <a href="/admin/products/new">Add one</a>.</p><% } else { %>
+  <table>
+    <thead><tr><th></th><th>Title</th><th>Category</th><th class="num">Price</th><th>Files</th><th class="num">Sold</th><th class="num">Revenue</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(p => { const s = stats[p.id] || { units: 0, revenue: 0 }; %>
+      <tr>
+        <td><% if (p.cover) { %><img class="thumb" src="/uploads/covers/<%= p.cover %>" alt=""><% } else { %><span class="thumb"></span><% } %></td>
+        <td><a href="/admin/products/<%= p.id %>"><strong><%= p.title %></strong></a><% if (p.badge) { %> <span class="status pending"><%= p.badge %></span><% } %><div class="muted" style="font-size:13px">/product/<%= p.slug %></div></td>
+        <td><%= CATEGORIES[p.category].label %></td>
+        <td class="num"><%= p.price === 0 ? 'Free' : money(p.price) %></td>
+        <td><% if (p.category === 'bundle') { %><%= p.bundleItems.length %> items<% } else if (p.files.length) { %><%= p.files.length %> file<%= p.files.length > 1 ? 's' : '' %><% } else { %><span style="color:#d1503c">No files</span><% } %></td>
+        <td class="num"><%= s.units %></td>
+        <td class="num"><%= money(s.revenue) %></td>
+        <td><span class="status <%= p.active ? 'on' : 'off' %>"><%= p.active ? 'Visible' : 'Hidden' %></span></td>
+        <td class="num">
+          <a class="btn sm" href="/admin/products/<%= p.id %>">Edit</a>
+          <form class="inline" method="post" action="/admin/products/<%= p.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm" type="submit"><%= p.active ? 'Hide' : 'Show' %></button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

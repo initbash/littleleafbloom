@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading: 'Checkout' }) %>
+  <div class="wrap page">
+    <% if (!stripeEnabled) { %><div class="alert info"><strong>Test mode:</strong> no payment provider is connected, so orders are completed without charging a card.</div><% } %>
+    <% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <div class="cart-layout">
+      <form class="card" method="post" action="/checkout" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h2 style="font-size:26px;margin-bottom:18px">Your details</h2>
+        <% if (!customer) { %><p class="note" style="margin:-8px 0 18px">Have an account? <a href="/account?next=/checkout">Sign in</a> to keep purchases in your library.</p><% } %>
+        <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required value="<%= form.name %>"></div>
+        <div class="field"><label for="email">Email address</label><input class="input" id="email" name="email" type="email" autocomplete="email" required value="<%= form.email %>" <%= customer ? 'readonly' : '' %>></div>
+        <div class="field"><label for="phone">Phone number</label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" required value="<%= form.phone %>"></div>
+        <label class="check"><input type="checkbox" name="marketing" <%= form.marketing || (customer && customer.marketingOptIn) ? 'checked' : '' %>> <span>Email me about new books and offers. You can unsubscribe anytime.</span></label>
+        <label class="check"><input type="checkbox" name="agree" required> <span>I agree to the <a href="/terms" target="_blank">Terms of Service</a> and understand digital products are delivered instantly.</span></label>
+        <button class="btn btn-green btn-block" type="submit"><%= stripeEnabled && total > 0 ? 'Continue to Payment' : 'Place Order' %></button>
+        <% if (stripeEnabled) { %><p class="note" style="text-align:center;margin-top:12px">Secure payment by Stripe.</p><% } %>
+      </form>
+      <aside class="card">
+        <h2 style="font-size:24px;margin-bottom:10px">Order Summary</h2>
+        <% lines.forEach(l => { %>
+          <div class="summary-row"><span><%= l.product.title %></span><span><%= l.product.price === 0 ? 'Free' : money(l.product.price) %></span></div>
+        <% }) %>
+        <%- include('partials/discount-box', { back: '/checkout' }) %>
+        <div class="summary-row total"><span>Total</span><span><%= money(total) %></span></div>
+        <p class="note"><a href="/cart">Edit cart</a></p>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

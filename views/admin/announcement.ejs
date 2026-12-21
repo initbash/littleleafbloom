@@ -1,0 +1,41 @@
+<%- include('_head') %>
+<div class="top"><h1>Announcement banner</h1><a class="btn" href="/" target="_blank">View store ↗</a></div>
+<% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<p class="muted" style="margin-top:-12px">A strip across the top of every shop page. Status: <span class="status <%= a.enabled ? 'on' : 'off' %>"><%= a.enabled ? 'Live' : 'Hidden' %></span></p>
+<div class="grid">
+  <div>
+    <form class="card" method="post" action="/admin/announcement">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Content</h2>
+      <div class="field"><label for="text">Banner text</label><input class="input" id="text" name="text" maxlength="200" value="<%= a.text %>" placeholder="e.g. Free coloring pages this week only!"></div>
+      <div class="row">
+        <div class="field"><label for="linkText">Link text <span class="muted">(optional)</span></label><input class="input" id="linkText" name="linkText" maxlength="40" value="<%= a.linkText %>" placeholder="e.g. Shop now"></div>
+        <div class="field"><label for="linkUrl">Link address</label><input class="input" id="linkUrl" name="linkUrl" maxlength="300" value="<%= a.linkUrl %>" placeholder="/shop or https://…"></div>
+      </div>
+      <div class="field"><label>Color</label>
+        <div class="swatches">
+          <% colors.forEach(c => { %><label class="swatch"><input type="radio" name="color" value="<%= c %>" <%= a.color === c ? 'checked' : '' %>><span class="announce-<%= c %>"><%= c[0].toUpperCase() + c.slice(1) %></span></label><% }) %>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" name="dismissible" <%= a.dismissible ? 'checked' : '' %>> Visitors can close it (it comes back when you change the text)</label>
+      <label class="check"><input type="checkbox" name="enabled" <%= a.enabled ? 'checked' : '' %>> Show the banner</label>
+      <button class="btn primary" type="submit">Save banner</button>
+    </form>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="ann-preview announce-<%= a.color %>"><%= a.text || 'Your announcement text' %><% if (a.linkText && a.linkUrl) { %> <u><strong><%= a.linkText %> →</strong></u><% } %><% if (a.dismissible) { %><span class="x">×</span><% } %></div>
+      <p class="muted" style="font-size:13px">Updates after you save.</p>
+    </div>
+    <% if (a.enabled) { %>
+    <form class="card" method="post" action="/admin/announcement/remove" data-confirm="Remove the banner from the site? The text is kept so you can switch it back on.">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Remove</h2>
+      <p class="muted" style="margin-top:-6px">Takes the banner off every page right away.</p>
+      <button class="btn danger" type="submit">Remove banner</button>
+    </form>
+    <% } %>
+  </div>
+</div>
+<%- include('_foot') %>

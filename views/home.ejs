@@ -1,0 +1,117 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%
+  // Faint stars spread over the whole hero (deterministic, so the layout never jumps).
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const stars = [];
+  while (stars.length < 64) {
+    const x = rnd() * 100, y = 2 + rnd() * 92;
+    if (x > 27 && x < 73 && y > 14 && y < 46) continue;   // keep the title clear
+    if (x < 30 && y > 64 && y < 92) continue;              // keep the intro text clear
+    stars.push({ x: x.toFixed(2), y: y.toFixed(2), s: Math.round(9 + rnd() * rnd() * 26), o: (0.35 + rnd() * 0.55).toFixed(2), d: (rnd() * 4).toFixed(2), t: (2.6 + rnd() * 3).toFixed(2) });
+  }
+%>
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-stars" aria-hidden="true">
+        <% stars.forEach(st => { %><span class="sparkle star" style="left:<%= st.x %>%;top:<%= st.y %>%;--o:<%= st.o %>;--d:<%= st.d %>s;--t:<%= st.t %>s"><%- include('partials/sparkle', { size: st.s }) %></span><% }) %>
+      </div>
+      <div class="hero-copy">
+        <p class="welcome" data-intro="welcome">WELCOME TO</p>
+        <h1 data-intro="title"><span class="gold-spark g1" aria-hidden="true"><%- include('partials/sparkle', { size: 20 }) %></span><span class="gold-spark g2" aria-hidden="true"><%- include('partials/sparkle', { size: 13 }) %></span><span class="gold-spark g3" aria-hidden="true"><%- include('partials/sparkle', { size: 30 }) %></span><span class="gold-spark g4" aria-hidden="true"><%- include('partials/sparkle', { size: 17 }) %></span><span class="word">Little</span> <span class="word leaf">Leaf<svg viewBox="0 0 180 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8c7.3-6 14.7-6 22 0s14.7 6 22 0 14.7-6 22 0 14.7 6 22 0 14.7-6 22 0 14.7 6 22 0 14.7-6 22 0 14.7 6 21 0" fill="none" stroke="#f1cf55" stroke-width="4.5" stroke-linecap="round"/></svg></span> <span class="word">Bloom</span></h1>
+        <p class="tagline" data-intro="tagline">Audiobooks, eBooks &amp; Coloring Books for Kids</p>
+      </div>
+      <div class="hero-art">
+        <%- include('partials/rainbow') %>
+        <img class="hero-mascots" src="/img/hero-mascots.webp" alt="A hedgehog, flower, bear, dinosaur and sprout reading a picture book together at the end of a rainbow" width="1200" height="750" fetchpriority="high">
+      </div>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <div class="hero-side" data-intro="side">
+        <p>Instant digital downloads for curious young minds. Cozy stories to hear, read, and color.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-yellow" href="/shop">Shop All Books</a>
+          <a class="btn btn-ghost" href="/bundles">Browse Bundles</a>
+        </div>
+      </div>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 112C260 176 620 178 940 128 1160 92 1330 50 1440 58V160H0Z" fill="#f7f5e9"/></svg>
+  </section>
+
+  <section class="section formats-section" id="shop-by-format" style="padding-bottom:30px">
+    <div class="wrap" style="position:relative">
+      <svg class="doodle" style="left:40px;top:-6px" width="80" height="62" viewBox="0 0 80 62" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 46c10-14 26-16 38-6-12 10-28 12-38 6z"/><path d="M4 46c12-2 24-4 38-6"/><path d="M56 30c-2-12 6-22 18-26 2 12-6 22-18 26z"/><path d="M56 30c4-8 10-16 18-26"/></svg>
+      <span class="sparkle gold" style="left:960px;top:20px"><%- include('partials/sparkle', { size: 30 }) %></span>
+      <svg class="doodle" style="left:998px;top:60px" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#2b2b2b" stroke-width="1.6"/></svg>
+      <div class="ghost-heading">
+        <span class="ghost" aria-hidden="true">Our Store</span>
+        <h2>Shop by Format</h2>
+      </div>
+      <div class="formats">
+        <a class="format-card blue<%= comingSoon('audiobook') ? ' soon' : '' %>" href="/shop?category=audiobook">
+          <% if (comingSoon('audiobook')) { %><span class="soon-ribbon">Coming Soon</span><% } %>
+          <div class="art"><img src="/img/cat-audiobook.webp" alt="" width="500" height="488"></div>
+          <div class="body"><h3>Audiobooks</h3><p>Cozy narrated tales for bedtime &amp; travel</p><span class="btn btn-outline"><%= comingSoon('audiobook') ? 'Coming Soon' : 'Shop Audio' %></span></div>
+        </a>
+        <a class="format-card green" href="/shop?category=coloring">
+          <div class="art"><img src="/img/cat-coloring.webp" alt="" width="500" height="567"></div>
+          <div class="body"><h3>Coloring Books</h3><p>Printable pages for calm creative play</p><span class="btn btn-outline">Shop Coloring</span></div>
+        </a>
+        <a class="format-card red<%= comingSoon('ebook') ? ' soon' : '' %>" href="/shop?category=ebook">
+          <% if (comingSoon('ebook')) { %><span class="soon-ribbon">Coming Soon</span><% } %>
+          <div class="art"><img src="/img/cat-ebook.webp" alt="" width="500" height="716"></div>
+          <div class="body"><h3>eBooks</h3><p>Illustrated stories for tablets &amp; phones</p><span class="btn btn-outline"><%= comingSoon('ebook') ? 'Coming Soon' : 'Shop eBooks' %></span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section favorites-section" style="padding-top:20px;padding-bottom:50px">
+    <div class="wrap" style="position:relative">
+      <svg class="doodle" style="left:-6px;top:16px" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#2b2b2b" stroke-width="1.6"/></svg>
+      <span class="sparkle gold" style="left:8px;top:40px"><%- include('partials/sparkle', { size: 26 }) %></span>
+      <span class="sparkle gold" style="left:1023px;top:-4px"><%- include('partials/sparkle', { size: 26 }) %></span>
+      <svg class="doodle" style="left:1004px;top:30px" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#2b2b2b" stroke-width="1.6"/></svg>
+      <div class="ghost-heading" style="margin-bottom:28px">
+        <span class="ghost" aria-hidden="true">Shop Favorites</span>
+        <h2>Little Reader Favorites</h2>
+      </div>
+      <% if (favorites.length) { %>
+      <div class="products">
+        <% favorites.forEach(p => { %><%- include('partials/product-card', { p }) %><% }) %>
+      </div>
+      <% } else { %>
+      <p class="empty">New books are on their way. Check back soon.</p>
+      <% } %>
+    </div>
+  </section>
+
+  <div class="scallop" aria-hidden="true"></div>
+
+  <section class="how" id="how-it-works">
+    <div class="wrap" style="position:relative">
+      <svg class="doodle" style="left:944px;top:30px" width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="#3b3524" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="6" r="4"/><path d="M30 70c-6-22 6-44 34-52 6 26-6 46-34 52z"/><path d="M30 70l26-40M42 52l-8-4M48 42l-8-5M38 60l12 0M46 48l10 1"/></svg>
+      <svg class="doodle" style="left:-40px;top:300px" width="70" height="120" viewBox="0 0 70 120" fill="none" stroke="#3b3524" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="8" r="4"/><circle cx="24" cy="40" r="5"/><path d="M8 116c-4-20 6-36 26-42 4 20-6 36-26 42z"/><path d="M8 116l18-30"/></svg>
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="step pink">
+          <div class="panel"><i></i><svg viewBox="0 0 64 64" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 34v-4a22 22 0 0 1 44 0v4"/><rect x="6" y="34" width="9" height="16" rx="4"/><rect x="49" y="34" width="9" height="16" rx="4"/><path d="M18 28c5-2 10-1 14 2 4-3 9-4 14-2v22c-5-2-10-1-14 2-4-3-9-4-14-2z"/><path d="M32 30v22"/></svg><i></i></div>
+          <h3>Choose a Story</h3>
+          <p>Pick an audiobook, eBook, or printable coloring book.</p>
+        </div>
+        <div class="step blue">
+          <div class="panel"><i></i><svg viewBox="0 0 64 64" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 20h36l-3 34H17z"/><path d="M24 24v-8a8 8 0 0 1 16 0v8"/><circle cx="42" cy="44" r="9" fill="#a8d3f0"/><path d="M38 44l3 3 5-6"/></svg><i></i></div>
+          <h3>Quick Checkout</h3>
+          <p>Simple, secure checkout with instant download.</p>
+        </div>
+        <div class="step green">
+          <div class="panel"><i></i><svg viewBox="0 0 64 64" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8l6.5 14.5 15.5 1.6-11.6 10.4 3.3 15.3L32 42l-13.7 7.8 3.3-15.3L10 24.1l15.5-1.6z"/><path d="M27 31v1M37 31v1M27 37c3 3 7 3 10 0"/><path d="M50 6v8M46 10h8"/></svg><i></i></div>
+          <h3>Play &amp; Enjoy</h3>
+          <p>Listen, read, or print and color anytime.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

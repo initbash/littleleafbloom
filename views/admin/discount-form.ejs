@@ -1,0 +1,55 @@
+<%- include('_head') %>
+<% const isNew = !d.id; %>
+<div class="top"><h1><%= isNew ? 'New discount code' : 'Edit ' + d.code %></h1><a class="btn" href="/admin/discounts">← Discount codes</a></div>
+<% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<% if (!isNew && typeof summary !== 'undefined') { %><p class="muted" style="margin-top:-8px"><span class="status <%= summary.status[0] %>"><%= summary.status[1] %></span> · used <%= summary.uses %><%= d.maxUses ? ' of ' + d.maxUses : '' %> times · <%= money(summary.given) %> given · <%= money(summary.revenue) %> order revenue</p><% } %>
+<form method="post" action="<%= isNew ? '/admin/discounts/new' : '/admin/discounts/' + d.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Code</h2>
+        <div class="field"><label for="code">Code customers type</label><input class="input" id="code" name="code" required maxlength="30" value="<%= d.code %>" placeholder="e.g. WELCOME10" style="text-transform:uppercase"><div class="hint">Letters, numbers, - and _. Not case-sensitive for customers.</div></div>
+        <div class="row">
+          <div class="field"><label for="type">Type</label>
+            <select id="type" name="type"><option value="percent" <%= d.type === 'percent' ? 'selected' : '' %>>Percent off</option><option value="fixed" <%= d.type === 'fixed' ? 'selected' : '' %>>Amount off</option></select>
+          </div>
+          <div class="field"><label for="value">Value</label><input class="input" id="value" name="value" inputmode="decimal" required value="<%= d.type === 'fixed' ? (d.value / 100).toFixed(2) : d.value %>"><div class="hint">Percent (1-100) or amount in dollars</div></div>
+        </div>
+        <div class="field"><label for="note">Internal note <span class="muted">(optional, admins only)</span></label><input class="input" id="note" name="note" maxlength="200" value="<%= d.note || '' %>" placeholder="e.g. Instagram giveaway"></div>
+        <label class="check"><input type="checkbox" name="active" <%= d.active ? 'checked' : '' %>> Enabled</label>
+      </div>
+      <div class="card">
+        <h2>Applies to</h2>
+        <p class="muted" style="margin-top:-6px">Leave all unticked to apply to everything in the cart.</p>
+        <% Object.entries(CATEGORIES).forEach(([k, c]) => { %>
+          <label class="check"><input type="checkbox" name="categories" value="<%= k %>" <%= (d.categories || []).includes(k) ? 'checked' : '' %>> <%= c.plural %></label>
+        <% }) %>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Limits</h2>
+        <div class="row">
+          <div class="field"><label for="startsAt">Starts</label><input class="input" id="startsAt" name="startsAt" type="date" value="<%= dateOnly(d.startsAt) %>"><div class="hint">Empty = now</div></div>
+          <div class="field"><label for="expiresAt">Ends (last day)</label><input class="input" id="expiresAt" name="expiresAt" type="date" value="<%= dateOnly(d.expiresAt) %>"><div class="hint">Empty = never</div></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="maxUses">Total uses</label><input class="input" id="maxUses" name="maxUses" type="number" min="1" value="<%= d.maxUses || '' %>"><div class="hint">Empty = unlimited</div></div>
+          <div class="field"><label for="minSubtotal">Minimum order</label><input class="input" id="minSubtotal" name="minSubtotal" inputmode="decimal" value="<%= d.minSubtotal ? (d.minSubtotal / 100).toFixed(2) : '' %>"><div class="hint">Of eligible items</div></div>
+        </div>
+        <label class="check"><input type="checkbox" name="onePerCustomer" <%= d.onePerCustomer ? 'checked' : '' %>> Once per customer (by email)</label>
+      </div>
+      <button class="btn primary" type="submit"><%= isNew ? 'Create code' : 'Save code' %></button>
+      <% if (!isNew && typeof orders !== 'undefined' && orders.length) { %>
+      <div class="card" style="margin-top:18px">
+        <h2>Paid orders with this code</h2>
+        <table><tbody>
+          <% orders.forEach(o => { %><tr><td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a></td><td><%= o.email %></td><td class="num">−<%= money(o.discount) %></td><td class="num"><%= money(o.total) %></td></tr><% }) %>
+        </tbody></table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</form>
+<%- include('_foot') %>

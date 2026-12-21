@@ -1,0 +1,45 @@
+<%- include('_head') %>
+<div class="top"><h1>Dashboard</h1><a class="btn primary" href="/admin/products/new">+ Add product</a></div>
+<div class="kpis">
+  <div class="kpi"><div class="l">Total revenue</div><div class="v"><%= money(stats.revenue) %></div><div class="s"><%= money(stats.revenue30) %> last 30 days</div></div>
+  <div class="kpi"><div class="l">Paid orders</div><div class="v"><%= stats.orders %></div><div class="s"><%= stats.pending %> awaiting payment</div></div>
+  <div class="kpi"><div class="l">Average order</div><div class="v"><%= money(stats.aov) %></div></div>
+  <div class="kpi"><div class="l">Customers</div><div class="v"><%= stats.customers %></div></div>
+  <div class="kpi"><div class="l">Open carts</div><div class="v"><%= stats.openCarts %></div><div class="s"><%= money(stats.cartValue) %> in carts</div></div>
+  <div class="kpi"><div class="l">Products</div><div class="v"><%= stats.products %></div><div class="s"><%= stats.activeProducts %> visible in shop</div></div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>Revenue, last 30 days</h2>
+    <%- include('_chart', { series }) %>
+  </div>
+  <div class="card">
+    <h2>Top products</h2>
+    <% if (!top.length) { %><p class="muted">No sales yet.</p><% } else { %>
+    <table><tbody>
+      <% top.forEach(t => { %><tr><td><a href="/admin/products/<%= t.productId %>"><%= t.title %></a><div class="muted" style="font-size:13px"><%= t.units %> sold</div></td><td class="num"><%= money(t.revenue) %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+  </div>
+</div>
+<div class="card">
+  <div class="top" style="margin-bottom:8px"><h2 style="margin:0">Recent orders</h2><a href="/admin/orders">All orders →</a></div>
+  <% if (!recent.length) { %><p class="muted">No orders yet.</p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th>Date</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    <% recent.forEach(o => { %>
+      <tr>
+        <td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a></td>
+        <td><%= o.name %><div class="muted" style="font-size:13px"><%= o.email %></div></td>
+        <td><%= o.items.map(i => i.title).join(', ') %></td>
+        <td><span class="status <%= o.status %>"><%= o.status %></span></td>
+        <td><%= util.fmtDate(o.createdAt) %></td>
+        <td class="num"><%= money(o.total) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('_foot') %>

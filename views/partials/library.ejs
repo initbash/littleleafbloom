@@ -1,0 +1,29 @@
+<div class="library">
+<% library.forEach(({ product: p, order: o }) => { const cat = CATEGORIES[p.category]; %>
+  <div class="lib-item">
+    <% if (p.cover) { %><img src="/uploads/covers/<%= p.cover %>" alt=""><% } else { %><span class="ph"></span><% } %>
+    <div>
+      <span class="tag <%= cat.pill %>"><%= cat.label %></span>
+      <h3><%= p.title %></h3>
+      <% if (isComingSoon(p)) { %>
+        <p class="note" style="margin:0">Coming soon. It will be ready to download here when it launches.</p>
+      <% } else if (!p.files.length) { %>
+        <p class="note" style="margin:0"><%= p.category === 'bundle' ? 'Download each book in this bundle from its own entry.' : 'Files are being prepared. Check back soon.' %></p>
+      <% } %>
+      <div class="lib-files">
+        <% (isComingSoon(p) ? [] : p.files).forEach(f => { const ext = f.name.split('.').pop().toLowerCase(); const base = `/dl/${o.accessToken}/${p.id}/${f.id}`; %>
+          <div class="lib-file">
+            <span class="fname"><%= f.name %> · <%= util.fmtBytes(f.size) %></span>
+            <% if (['mp3','m4a','m4b','aac','ogg','wav'].includes(ext)) { %>
+              <audio controls preload="none" src="<%= base %>?play=1"></audio>
+            <% } else if (ext === 'pdf') { %>
+              <a class="btn btn-outline btn-sm" href="<%= base %>?view=1" target="_blank" rel="noopener"><%= p.category === 'coloring' ? 'Open to print' : 'Read' %></a>
+            <% } %>
+            <a class="btn btn-green btn-sm" href="<%= base %>">Download</a>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+<% }) %>
+</div>

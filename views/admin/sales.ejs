@@ -1,0 +1,40 @@
+<%- include('_head') %>
+<% const colors = { audiobook: '#3a7fc0', coloring: '#5fa848', ebook: '#d1503c', bundle: '#e0a922', other: '#999' }; const catTotal = Object.values(byCategory).reduce((s, c) => s + c.revenue, 0); %>
+<div class="top">
+  <h1>Sales</h1>
+  <div class="filters">
+    <% [7, 30, 90, 365].forEach(d => { %><a class="btn <%= days === d ? 'primary' : '' %>" href="/admin/sales?days=<%= d %>"><%= d === 365 ? '12 months' : d + ' days' %></a><% }) %>
+    <a class="btn" href="/admin/orders.csv">Export orders CSV</a>
+  </div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="l">Revenue, selected period</div><div class="v"><%= money(totals.period) %></div><div class="s"><%= totals.periodOrders %> orders</div></div>
+  <div class="kpi"><div class="l">Revenue, all time</div><div class="v"><%= money(totals.revenue) %></div></div>
+  <div class="kpi"><div class="l">Refunded</div><div class="v"><%= money(totals.refunded) %></div></div>
+  <div class="kpi"><div class="l">Discounts given</div><div class="v"><%= money(totals.discounts) %></div><div class="s"><a href="/admin/discounts">Discount codes</a></div></div>
+</div>
+<div class="card">
+  <h2>Revenue per day</h2>
+  <%- include('_chart', { series }) %>
+</div>
+<div class="grid">
+  <div class="card table-wrap">
+    <h2>By product (all time)</h2>
+    <% if (!products.length) { %><p class="muted">No sales yet.</p><% } else { %>
+    <table>
+      <thead><tr><th>Product</th><th>Category</th><th class="num">Units</th><th class="num">Revenue</th></tr></thead>
+      <tbody><% products.forEach(s => { %><tr><td><a href="/admin/products/<%= s.productId %>"><%= s.title %></a></td><td><%= CATEGORIES[s.category] ? CATEGORIES[s.category].label : s.category %></td><td class="num"><%= s.units %></td><td class="num"><%= money(s.revenue) %></td></tr><% }) %></tbody>
+    </table>
+    <% } %>
+  </div>
+  <div class="card">
+    <h2>By category</h2>
+    <% if (!catTotal) { %><p class="muted">No sales yet.</p><% } else { %>
+      <div class="split-bar"><% Object.entries(byCategory).forEach(([k, c]) => { %><span style="width:<%= c.revenue / catTotal * 100 %>%;background:<%= colors[k] || '#999' %>"></span><% }) %></div>
+      <table><tbody>
+        <% Object.entries(byCategory).forEach(([k, c]) => { %><tr><td><span class="legend"><span><i style="background:<%= colors[k] || '#999' %>"></i><%= CATEGORIES[k] ? CATEGORIES[k].plural : k %></span></span></td><td class="num"><%= c.units %> sold</td><td class="num"><%= money(c.revenue) %></td></tr><% }) %>
+      </tbody></table>
+    <% } %>
+  </div>
+</div>
+<%- include('_foot') %>

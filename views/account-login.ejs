@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main>
+  <%- include('partials/page-hero', { heading: mode === 'register' ? 'Create Account' : 'Sign In', sub: 'Your library of stories, all in one place.' }) %>
+  <div class="wrap page" style="max-width:560px">
+    <div class="tabs">
+      <a class="pill <%= mode === 'login' ? 'active' : '' %>" href="/account?next=<%= encodeURIComponent(next) %>&claim=<%= encodeURIComponent(claim) %>">Sign in</a>
+      <a class="pill <%= mode === 'register' ? 'active' : '' %>" href="/account?mode=register&next=<%= encodeURIComponent(next) %>&claim=<%= encodeURIComponent(claim) %>">Create account</a>
+    </div>
+    <% if (errors.length) { %><div class="alert error"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <% if (mode === 'login') { %>
+    <form class="card" method="post" action="/account/login">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <input type="hidden" name="claim" value="<%= claim %>">
+      <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required value="<%= form.email || '' %>"></div>
+      <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-green btn-block" type="submit">Sign in</button>
+    </form>
+    <% } else { %>
+    <form class="card" method="post" action="/account/register">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <input type="hidden" name="claim" value="<%= claim %>">
+      <% const gifts = giftProducts(); if (gifts.length) { %><div class="gift-box" style="margin-bottom:16px"><strong>Welcome gift</strong><p>New accounts get <%= gifts.map(g => g.title).join(', ') %> free in their library.</p></div><% } %>
+      <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required value="<%= form.name || '' %>"></div>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required value="<%= form.email || '' %>"></div>
+      <div class="field"><label for="phone">Phone number</label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" required value="<%= form.phone || '' %>"></div>
+      <div class="field"><label for="password">Password (8+ characters)</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <label class="check"><input type="checkbox" name="marketing" <%= form.marketing ? 'checked' : '' %>> <span>Email me about new books and offers. You can unsubscribe anytime.</span></label>
+      <button class="btn btn-green btn-block" type="submit">Create account</button>
+    </form>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

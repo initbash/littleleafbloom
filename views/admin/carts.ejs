@@ -1,0 +1,63 @@
+<%- include('_head') %>
+<div class="top"><h1>Unfinished carts</h1><a class="btn" href="/admin/carts.csv">Export CSV</a></div>
+<div class="kpis">
+  <div class="kpi"><div class="l">Open carts</div><div class="v"><%= stats.open %></div><div class="s"><%= money(stats.openValue) %> in carts</div></div>
+  <div class="kpi"><div class="l">Abandoned (idle <%= idleHours %>h+)</div><div class="v"><%= stats.abandoned %></div><div class="s"><%= money(stats.abandonedValue) %></div></div>
+  <div class="kpi"><div class="l">Carts with a known customer</div><div class="v"><%= stats.known %></div><div class="s">email and phone on file</div></div>
+  <div class="kpi"><div class="l">Checkouts not paid</div><div class="v"><%= stats.pending %></div><div class="s"><%= money(stats.pendingValue) %> · reached payment, did not pay</div></div>
+</div>
+
+<div class="card">
+  <h2>Carts not checked out</h2>
+  <div class="filters" style="margin-bottom:12px">
+    <a class="btn sm <%= show === 'all' ? 'primary' : '' %>" href="/admin/carts">All (<%= stats.open %>)</a>
+    <a class="btn sm <%= show === 'abandoned' ? 'primary' : '' %>" href="/admin/carts?show=abandoned">Abandoned (<%= stats.abandoned %>)</a>
+    <a class="btn sm <%= show === 'known' ? 'primary' : '' %>" href="/admin/carts?show=known">Known customer (<%= stats.known %>)</a>
+  </div>
+  <div class="table-wrap">
+  <% if (!list.length) { %><p class="muted">No carts here.</p><% } else { %>
+  <table>
+    <thead><tr><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Value</th><th>Started</th><th>Last activity</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(r => { %>
+      <tr>
+        <td><% if (r.customer) { %><a href="/admin/customers/<%= r.customer.id %>"><%= r.customer.name || r.customer.email %></a><div class="muted" style="font-size:13px"><a href="mailto:<%= r.customer.email %>"><%= r.customer.email %></a><%= r.customer.marketingOptIn ? ' · subscriber' : '' %></div><% } else { %><span class="muted">Anonymous visitor</span><% } %></td>
+        <td><%= r.customer ? r.customer.phone : '' %></td>
+        <td><%= r.lines.map(l => l.product.title).join(', ') %><% if (r.code) { %><div class="muted" style="font-size:13px">Code <%= r.code %></div><% } %></td>
+        <td class="num"><%= money(r.total) %></td>
+        <td><%= util.fmtDate(r.cart.createdAt) %></td>
+        <td><%= util.fmtDate(r.cart.updatedAt) %> <% if (r.idleH > idleHours) { %><span class="status pending">abandoned</span><% } %></td>
+        <td class="num"><form class="inline" method="post" action="/admin/carts/<%= r.cart.id %>/delete" data-confirm="Clear this cart?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger" type="submit">Clear</button></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+  </div>
+  <p class="muted" style="font-size:13px;margin-bottom:0">Visitors show as anonymous until they sign in or enter their details at checkout.</p>
+</div>
+
+<div class="card">
+  <h2>Checkouts started but not paid</h2>
+  <p class="muted" style="margin-top:-6px">The customer filled in their details and went to payment, then left or the payment failed.</p>
+  <div class="table-wrap">
+  <% if (!pending.length) { %><p class="muted">None.</p><% } else { %>
+  <table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Total</th><th>Started</th></tr></thead>
+    <tbody>
+    <% pending.forEach(o => { %>
+      <tr>
+        <td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a></td>
+        <td><%= o.name %><div class="muted" style="font-size:13px"><a href="mailto:<%= o.email %>"><%= o.email %></a></div></td>
+        <td><%= o.phone %></td>
+        <td><%= o.items.map(i => i.title).join(', ') %><% if (o.discountCode) { %><div class="muted" style="font-size:13px">Code <%= o.discountCode %></div><% } %></td>
+        <td class="num"><%= money(o.total) %></td>
+        <td><%= util.fmtDate(o.createdAt) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+  </div>
+</div>
+<%- include('_foot') %>
