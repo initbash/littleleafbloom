@@ -47,6 +47,10 @@ After payment the customer lands on a private order page with download buttons (
 
 Every push to the repository's main branch redeploys automatically. Data on the disk is kept.
 
+## Forgotten admin password
+
+On Render: open the service, go to the **Shell** tab and run `node tools/reset-admin.js`. On Windows: double-click `reset-admin.bat`. Both work while the site is running. Pick the account, type the new password twice, then sign in at `/admin/login`.
+
 ## Backups and restore
 
 A backup of the database and all uploaded files runs daily (kept 30 days) in `data/backups`, and off-site when `BACKUP_S3_*` is set (any S3-compatible storage). Admin > Settings > Backups shows the status. To restore on Windows: close start.bat and run `restore.bat`; on a server: `node tools/restore.js` with the site stopped.

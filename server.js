@@ -15,6 +15,7 @@ const seed = require('./lib/seed');
 const security = require('./lib/security');
 const mailer = require('./lib/mailer');
 const backup = require('./lib/backup');
+const adminreset = require('./lib/adminreset');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -158,6 +159,7 @@ if (require.main === module) {
     console.log(backup.remoteConfigured() ? 'Backups: daily, off-site + local' : 'Backups: daily, local only (data/backups). Set up off-site storage in .env');
     mailer.startRetries();
     backup.start();
+    adminreset.start();
     if (/^https:/i.test(process.env.SITE_URL || '') && process.env.COOKIE_SECURE !== 'true') console.warn('WARNING: SITE_URL is https. Set COOKIE_SECURE=true in .env.');
   });
 }
